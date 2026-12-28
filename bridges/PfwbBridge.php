@@ -254,8 +254,8 @@ class PfwbBridge extends BridgeAbstract
         if (!$this->queriedContext) {
             return parent::getName();
         }
-        $key = $this->queriedContext === 'Agenda' ? $this->getKey('event_type')
-            : ($this->queriedContext === 'Documents parlementaires' ? $this->getKey('doc_type') : null);
+        $keys = ['Agenda' => 'event_type', 'Documents parlementaires' => 'doc_type'];
+        $key = isset($keys[$this->queriedContext]) ? $this->getKey($keys[$this->queriedContext]) : null;
         $suffix = $key && !in_array($key, ['Tout', 'Tous'], true) ? ' – ' . $key : '';
         return 'PFWB – ' . $this->queriedContext . $suffix;
     }
