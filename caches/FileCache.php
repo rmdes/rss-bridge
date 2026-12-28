@@ -30,7 +30,11 @@ class FileCache implements CacheInterface
         if (!file_exists($cacheFile)) {
             return $default;
         }
-        $data = file_get_contents($cacheFile);
+        $data = @file_get_contents($cacheFile);
+        if ($data === false) {
+            // Deleted by a concurrent request (e.g. prune) after file_exists()
+            return $default;
+        }
         $item = unserialize($data);
         if ($item === false) {
             $this->logger->warning(sprintf('Failed to unserialize: %s', $cacheFile));
@@ -96,7 +100,10 @@ class FileCache implements CacheInterface
             if (isset($excluded[$filename]) || !is_file($cacheFile)) {
                 continue;
             }
-            $data = file_get_contents($cacheFile);
+            $data = @file_get_contents($cacheFile);
+            if ($data === false) {
+                continue; // Deleted concurrently
+            }
             $item = unserialize($data);
             if ($item === false) {
                 unlink($cacheFile);

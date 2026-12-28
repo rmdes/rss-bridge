@@ -37,4 +37,22 @@ class CacheTest extends TestCase
 
         // Intentionally not deleting the temp folder
     }
+
+    public function testFileCacheUnreadableEntryIsAMiss()
+    {
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            $this->markTestSkipped('root can read mode 000 files');
+        }
+        $temporaryFolder = sprintf('%s/rss_bridge_%s/', sys_get_temp_dir(), create_random_string());
+        mkdir($temporaryFolder);
+        $sut = new \FileCache(new \NullLogger(), ['path' => $temporaryFolder]);
+
+        // Stands in for a file deleted by a concurrent prune() between file_exists() and the read
+        $sut->set('key', 'data', 60);
+        chmod($temporaryFolder . hash('md5', 'key') . '.cache', 0);
+
+        $this->assertSame('default', $sut->get('key', 'default'));
+        $sut->prune();
+        $this->addToAssertionCount(1); // prune() did not throw
+    }
 }
