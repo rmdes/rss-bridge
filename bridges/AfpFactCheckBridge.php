@@ -93,8 +93,7 @@ class AfpFactCheckBridge extends BridgeAbstract
                 'name' => 'Path',
                 'required' => true,
                 'exampleValue' => '/list/Climate',
-                'title' => 'A "Top news" or "Regions" link of the chosen language site, e.g. /list/War-Ukraine, '
-                    . '/list/regions/Europe, /list/Guerre-en-Ukraine (French site)',
+                'title' => 'A "Top news" or "Regions" link of the chosen language site, e.g. /list/War-Ukraine, /list/regions/Europe, /list/Guerre-en-Ukraine (French site)',
             ],
         ],
         'Search' => [
